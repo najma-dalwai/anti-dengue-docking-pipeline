@@ -2,37 +2,45 @@
 
 Structural bioinformatics and computer-aided drug design (CADD) workflow developed during my research internship at the **Sunway Biofunctional Molecules Discovery Centre (SBMDC)**, Faculty of Medical and Life Sciences, Sunway University, Malaysia (Nov 2025 – Feb 2026), supervised by **Dr. Alan Sang Loon Tan**.
 
-> **Note:** Unpublished manuscript files, raw project datasets, proprietary ligand files, and unreleased coordinates are omitted from this public repository pending publication. This page documents the computational workflow, scope, and tools used.
+> **Note:** Unpublished manuscript drafts, raw project datasets, proprietary ligand files, and unreleased coordinates are omitted from this public repository pending publication. This page documents the verified workflow, scope, and benchmark findings.
 
 ---
 
 ## Project Overview
-Contributed to the research project *"Development of online molecular docking platform in search of potential anti-dengue virus therapeutics"*. My role focused on auditing and verifying Dengue virus (DENV) protein target lists, preparing standardized target description sheets (modeled on a `3C5X` template) with homology modeling and pocket predictions, and benchmarking molecular docking on a selected subset against published literature.
+Contributed to *"Development of online molecular docking platform in search of potential anti-dengue virus therapeutics"*. My work covered auditing and filtering Dengue virus (DENV1–4) PDB targets, preparing `3C5X`-style target sheets with SWISS-MODEL homology modeling and PrankWeb pocket predictions, and running a literature-based docking validation benchmark on DENV-2 NS5 methyltransferase (`1L9K`).
 
 ---
 
-## Workflow Summary
+## Workflow & Methodology
 
-1. **Target Audit & Deduplication (PDB)**
-   * Audited a reference list of **121 Dengue virus protein entries** (**115 unique PDB IDs** after accounting for 6 repeated entries: `3IRC`, `6FLB`, `5K5M`, `3P8Z`, `3P97`, and `5CUQ`).
-   * Excluded structural-only or non-eligible targets from homology modeling per supervisor guidance.
-2. **Homology Modeling & Structure Assessment (SWISS-MODEL)**
-   * Prepared `3C5X`-style target sheets for eligible entries by cleaning/processing input files and reviewing SWISS-MODEL quality metrics (**GMQE**, **QMEANDisCo**, **QMEAN**, Ramachandran favored regions, and rotamer outliers).
+1. **Target Curation, Deduplication & Filtering (RCSB PDB)**
+   * Started from **121 PDB entries** across DENV1–4 (**115 unique PDB IDs** after removing repeated entries such as `3IRC`, `6FLB`, `5K5M`, `3P8Z`, `3P97`, and `5CUQ`).
+   * Excluded non-viral/off-target structures (e.g., `4GTO`, `1U2G`) and NMR-derived entries (e.g., `2M0S`) in favor of eligible X-ray structures per project criteria.
+2. **Homology Modeling & Structure Preparation (SWISS-MODEL, UCSF Chimera, AutoDockTools)**
+   * Extracted relevant chains for multi-protein complexes (e.g., `3C5X`, `3C6E`) and built homology models in SWISS-MODEL (prioritizing GMQE without self-template circularity), reviewing GMQE, QMEANDisCo, and QMEAN metrics.
+   * Removed non-viral ligands/solvents and added hydrogens in UCSF Chimera, then converted receptors in AutoDockTools (retaining H atoms, assigning charges, and exporting PDBQT).
 3. **Binding Site Prediction (PrankWeb / P2Rank)**
-   * Identified and recorded top-ranked putative binding pockets and coordinates for modeled targets.
-4. **Subset Molecular Docking & Literature Benchmarking (AutoDock Vina & UCSF Chimera)**
-   * Ran receptor/ligand preparation and docking comparisons on a **subset** of targets and ligands (including **baicalein / 5a** and **5d** against DENV **NS5-MT** and **NS1**) rather than exhaustively docking all 121 entries, benchmarking findings against published literature.
+   * Predicted putative pockets with default parameters and standardized on Rank 1 pocket coordinates to define docking grids.
+4. **Docking Validation Benchmark (AutoDock Vina & UCSF Chimera)**
+   * Benchmarked **baicalein (`5a`)** and its tri-propionate derivative **`5d`** against **DENV-2 NS5 MTase (`1L9K`)** (both refined homology model and crystal structure; `25 × 25 × 25 Å` grid, `exhaustiveness = 8`).
+   * **Key finding:** Predicted affinities were tightly clustered (`-8.15` vs. `-7.93 kcal/mol` on the modeled receptor; `-7.93` vs. `-7.74 kcal/mol` on the crystal structure) and did **not** reproduce the experimental potency gap ($\text{EC}_{50}$: `5d` $0.070\ \mu\text{M}$ vs. `5a` $23.9\ \mu\text{M}$)—highlighting the limits of static docking and the role of ligand flexibility, solvation, and prodrug/pharmacokinetic effects.
 
 ---
 
 ## Tools & Software
 * **Databases:** RCSB Protein Data Bank (PDB)
-* **Homology Modeling & Assessment:** SWISS-MODEL
-* **Binding Site Prediction:** PrankWeb / P2Rank
+* **Modeling & Prep:** SWISS-MODEL, UCSF Chimera, AutoDockTools (MGLTools)
+* **Pocket Prediction:** PrankWeb (P2Rank)
 * **Docking & Visualization:** AutoDock Vina, UCSF Chimera
 
 ---
 
+## Literature Context
+* **Primary validation source (`5a` / `5d`):** Patigo et al., *Scientific Reports* (2022), 12:21646 (`10.1038/s41598-022-25836-5`).
+* **Supplementary `1L9K` reference:** Ramalingam et al., *Discover Applied Sciences* (2025), 7:370 (`10.1007/s42452-025-06867-9`) — reviewed as background on NS5 MTase inhibitors rather than the source of the `5a`/`5d` benchmark.
+
+---
+
 ## Next Steps (In Progress)
-* Add a clean, sanitized target-audit summary (counts and duplicate IDs only, no private lab files).
-* Add a simple pipeline flowchart image and an example of how validation/docking notes are structured.
+* Add a sanitized target-audit summary table (counts and exclusion categories only).
+* Add a clean pipeline diagram and a short markdown note summarizing the `1L9K` validation table.
